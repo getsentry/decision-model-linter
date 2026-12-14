@@ -21,16 +21,39 @@ permissions:
 
 jobs:
   release:
-    # The reusable workflow runs craft with this job's GITHUB_TOKEN.
-    # contents: push the release branch. issues: check release blockers.
-    # pull-requests: read PRs for the changelog.
-    permissions:
-      contents: write
-      issues: read
-      pull-requests: read
-    uses: getsentry/craft/.github/workflows/release.yml@v3
-    with:
-      version: ${{ inputs.version }}
-      force: ${{ inputs.force }}
-      merge_target: ${{ inputs.merge_target }}
-    secrets: inherit
+    runs-on: ubuntu-latest
+    name: Release a new version
+    steps:
+      # The workflow's GITHUB_TOKEN can only act on this repository, and craft opens the
+      # publish request in getsentry/publish, so craft runs with a release bot token.
+      - name: Get auth token
+        id: token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.SENTRY_RELEASE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.SENTRY_RELEASE_BOT_PRIVATE_KEY }}
+          owner: getsentry
+          repositories: |
+            decision-model-linter
+            publish
+          # contents: push the release branch. issues: check release blockers and open the
+          # publish request. pull-requests: read PRs for the changelog.
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: read
+
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          token: ${{ steps.token.outputs.token }}
+          fetch-depth: 0
+          # `craft prepare` pushes the release branch with these credentials.
+          persist-credentials: true # zizmor: ignore[artipacked]
+
+      - name: Prepare release
+        uses: getsentry/craft@354e856e32aa8e93553639cd4cc532cdaa03a6cb # 3.18.1
+        env:
+          GITHUB_TOKEN: ${{ steps.token.outputs.token }}
+        with:
+          version: ${{ inputs.version }}
+          force: ${{ inputs.force }}
+          merge_target: ${{ inputs.merge_target }}
