@@ -1,4 +1,21 @@
 # Changelog
+## 0.4.0
+
+### New Features ✨
+
+- Attach source-line citations to lint findings by @natemoo-re in [#6](https://github.com/getsentry/decision-model-linter/pull/6)
+
+### Bug Fixes 🐛
+
+- (openrouter) Keep account details out of error reports by @azulus with @sentry-junior in [#10](https://github.com/getsentry/decision-model-linter/pull/10)
+
+### Internal Changes 🔧
+
+#### Release
+
+- Use the release bot token and least-privilege permissions by @natemoo-re with @sentry-junior in [#12](https://github.com/getsentry/decision-model-linter/pull/12)
+- Bump getsentry/craft to v3 and update config by @BYK with @sentry-junior in [#7](https://github.com/getsentry/decision-model-linter/pull/7)
+
 ## 0.3.0
 
 ### Breaking Changes 🛠
